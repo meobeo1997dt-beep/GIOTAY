@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Giơ tay 举手</title>
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:20px;background:#f4f6fb;color:#172033}
+input,#go{font-size:18px;padding:12px;border-radius:10px;border:2px solid #ccd;width:100%;max-width:360px;margin:6px 0}
+#go{background:#2f5bea;color:#fff;border:0}#go:disabled{opacity:.4}
+#hand{width:75vw;height:75vw;max-width:340px;max-height:340px;border-radius:50%;border:0;font-size:32px;font-weight:700;color:#fff;background:#8a93a8;touch-action:manipulation;user-select:none}
+#hand.on{background:#e5322d;box-shadow:0 8px 0 #9c1b18}</style></head><body>
+<div id="join"><h2>Vào phòng</h2><input id="name" maxlength="30" placeholder="Tên của em"><br><button id="go" disabled>Vào phòng</button><p id="err">Đang kết nối… (chờ cô mở game)</p></div>
+<div id="play" hidden><h2 id="me"></h2><button id="hand">✋<br>GIƠ TAY</button><h3 id="msg"></h3><div id="list"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const room=(new URLSearchParams(location.hash.slice(1)).get('r')||'').replace(/\W/g,''), T='tdung-giotay/'+room;
+let saved;try{saved=JSON.parse(localStorage.getItem('gt4g-me'))}catch(e){}
+const me=saved||{id:Math.random().toString(36).slice(2,10),name:''};
+let S, offset=0, best=1e9, pongs=0, sent=0, lock=0, seen=0;
+const local=()=>performance.timeOrigin+performance.now(), now=()=>local()+offset;
+const client=mqtt.connect(window.GT_BROKER||'wss://broker.emqx.io:8084/mqtt',{clientId:'gt-'+me.id+Math.random().toString(36).slice(2,6)});
+const up=d=>client.publish(T+'/up',JSON.stringify(Object.assign({id:me.id},d)));
+const ping=()=>up({type:'ping',t0:local()});
+const join=()=>up({type:'join',name:me.name});
+function sync(){best=1e9;for(let i=0;i<8;i++)setTimeout(ping,i*300)}
+client.on('connect',()=>client.subscribe([T+'/state',T+'/p/'+me.id]));
+client.on('message',(topic,raw)=>{
+  const d=JSON.parse(raw);
+  if(topic.endsWith('/state')){
+    S=d;seen=Date.now();
+    if(!pongs&&$('go').disabled)sync();
+    return;
+  }
+  if(d.type==='pong'){const t1=local();if(t1-d.t0<best){best=t1-d.t0;offset=d.t-(d.t0+t1)/2}
+    if(++pongs>=3){$('go').disabled=false;if($('err').textContent.startsWith('Đang'))$('err').textContent=''}}
+  if(d.type==='taken'){me.name='';$('err').textContent='Tên này đã có bạn dùng, em thêm họ hoặc số nhé.'}
+});
+$('name').value=me.name;
+$('go').onclick=()=>{me.name=$('name').value.trim();if(!me.name)return;$('err').textContent='';try{localStorage.setItem('gt4g-me',JSON.stringify(me))}catch(e){}join()};
+setInterval(()=>{if(S&&me.name&&!S.players[me.id])join();if(S&&pongs<3)ping()},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client.connected)sync()});
+$('hand').addEventListener('pointerdown',()=>{
+  if(!S||S.phase!=='open'||sent===S.round||Date.now()<lock)return;
+  const ms=now()-S.startAt;
+  if(ms<0){lock=Date.now()+1000;return}
+  sent=S.round;up({type:'buzz',round:S.round,ms});
+});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+(function paint(){
+  requestAnimationFrame(paint);
+  if(!S)return;
+  const mine=S.players[me.id];
+  $('join').hidden=!!mine;$('play').hidden=!mine;
+  if(!mine)return;
+  $('me').textContent=mine.n+' · '+mine.s+' điểm';
+  const i=S.buzzes.findIndex(b=>b.id===me.id), open=S.phase==='open', ready=open&&now()>=S.startAt;
+  $('hand').className=ready&&sent!==S.round&&Date.now()>=lock?'on':'';
+  const m=Date.now()-seen>10000?'Mất kết nối với máy cô…':Date.now()<lock?'Bấm sớm quá, đợi 1 giây':i>=0?'Em đứng thứ '+(i+1)+(S.turn===i?' 👉 Mời em trả lời':''):sent===S.round&&open?'Đã gửi':ready?'BẤM NGAY! 快！':open?'Chuẩn bị…':'Chờ cô mở lượt';
+  if($('msg').textContent!==m)$('msg').textContent=m;
+  const h=S.buzzes.map((b,k)=>'<div>'+(k+1)+'. '+esc(S.players[b.id].n)+' · '+(b.ms/1000).toFixed(3)+'s</div>').join('');
+  if($('list').innerHTML!==h)$('list').innerHTML=h;
+})();
+</script></body></html>

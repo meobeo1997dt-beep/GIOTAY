@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="https://TEN-GITHUB.github.io/giotay/giotay.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HSK1 – 挑战汉语 (Bài 14: 我看了一个电影) | Chế độ trình chiếu chữ lớn</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            vi: ['"Be Vietnam Pro"', 'sans-serif'],
+            zh: ['"Noto Sans SC"', '"Microsoft YaHei"', 'sans-serif'],
+          },
+          colors: {
+            coral: { 50: '#fff1ee', 100: '#ffe0d9', 500: '#f46249', 600: '#e04830' },
+            teal: { 50: '#effcfb', 100: '#d7f7f3', 500: '#14b8a6', 600: '#0d9488' },
+            cream: '#fbf8f3',
+          },
+          boxShadow: {
+            soft: '0 8px 28px -8px rgba(15, 23, 42, 0.12)',
+            card: '0 4px 16px -2px rgba(15, 23, 42, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* KHÓA CHẶT KHUNG NHÌN - TUYỆT ĐỐI KHÔNG THANH CUỘN NGANG/DỌC */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #091524;
+      color: #0f172a;
+      box-sizing: border-box;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    .font-zh { font-family: 'Noto Sans SC', 'Microsoft YaHei', sans-serif; }
+
+    #app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(251, 191, 36, 0.16), transparent 32%),
+        radial-gradient(circle at 82% 88%, rgba(220, 38, 38, 0.18), transparent 36%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 42%),
+        linear-gradient(160deg, #091524 0%, #102a43 52%, #0f2f2b 100%);
+      position: relative;
+    }
+    #main-content {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(6px, 1.2vh, 14px) clamp(12px, 1.8vw, 24px);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* HIỆU ỨNG TUYẾT RƠI ĐÊM GIÁNG SINH (KHÔNG ẢNH HƯỞNG TƯƠNG TÁC / CUỘN) */
+    #snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12vh;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+      user-select: none;
+      animation-name: snowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.9; }
+      88% { opacity: 0.85; }
+      100% { transform: translateY(112vh) translateX(30px) rotate(360deg); opacity: 0; }
+    }
+    .xmas-glow {
+      text-shadow: 0 2px 18px rgba(251, 191, 36, 0.45);
+    }
+    .xmas-card {
+      background: rgba(255, 252, 245, 0.96);
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+
+    /* HỆ THỐNG CỠ CHỮ TRÌNH CHIẾU 40-50PT (53px - 67px) DÙNG CLAMP LINH HOẠT */
+    .text-zh-hero {
+      font-size: clamp(42px, 4.8vw, 66px);
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+    }
+    .text-zh-q {
+      font-size: clamp(34px, 3.8vw, 56px);
+      line-height: 1.15;
+    }
+    .text-title-big {
+      font-size: clamp(28px, 2.8vw, 44px);
+      line-height: 1.15;
+    }
+    .text-prompt-vi {
+      font-size: clamp(20px, 2vw, 30px);
+      line-height: 1.2;
+    }
+    .text-opt {
+      font-size: clamp(24px, 2.2vw, 38px);
+      line-height: 1.12;
+    }
+    .text-token {
+      font-size: clamp(28px, 2.6vw, 44px);
+      line-height: 1.1;
+    }
+    .text-input-big {
+      font-size: clamp(26px, 2.4vw, 40px);
+    }
+    .text-vi-body {
+      font-size: clamp(16px, 1.25vw, 21px);
+      line-height: 1.3;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-140px) scale(1.45); opacity: 0; }
+    }
+    .like-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 2.6rem;
+      animation: floatUp 1.05s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
+    .word-chip { transition: transform 0.1s ease, background-color 0.1s ease; }
+    .word-chip:active { transform: scale(0.94); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Lớp tuyết rơi đêm Giáng sinh -->
+    <div id="snow-layer" aria-hidden="true"></div>
+
+    <!-- Top Header Gọn Nhẹ phong cách Đêm Giáng sinh -->
+    <header class="relative z-10 bg-slate-950/75 backdrop-blur-md border-b-2 border-amber-400/60 px-4 flex items-center justify-between gap-3 shrink-0 h-[50px] shadow-lg">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="UI.navigate('home')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 via-red-500 to-amber-400 text-white flex items-center justify-center font-black text-xl shadow-md ring-2 ring-amber-300/70">
+          汉
+        </div>
+        <div class="leading-none flex items-center gap-2">
+          <h1 class="font-black text-amber-100 text-base sm:text-lg tracking-tight">🎄 HSK1 – 挑战汉语</h1>
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-red-600/90 text-amber-100 border border-amber-300/60">❄️ Bài 14: 我看了一个电影</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="AppState.togglePinyin()" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold border-2 transition bg-emerald-900/80 border-emerald-400/70 text-emerald-100 hover:bg-emerald-800">
+          Pinyin: <span id="pinyin-status">BẬT</span>
+        </button>
+        <button onclick="AppState.toggleSound()" class="px-3 py-1 rounded-lg text-sm font-extrabold border-2 transition bg-slate-800/85 border-amber-300/60 text-amber-100 hover:bg-slate-700" title="Bật/Tắt âm thanh">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button onclick="UI.navigate('home')" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold border-2 border-red-400/70 bg-red-700/85 text-white hover:bg-red-600 transition">
+          🎅 Trang chủ
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area (flex-1, overflow: hidden) -->
+    <main id="main-content"></main>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed top-14 right-4 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
+  </div>
+
+  <!-- Modal gọn gàng trong 1 màn hình -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3">
+    <div id="modal-box" class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border-2 border-slate-200 animate-fade-in"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * PHẦN 1: ÂM THANH HIỆU ỨNG BẰNG WEB AUDIO API
+     *************************************************************************/
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      playTone(freq, duration = 0.13, type = 'sine', volume = 0.12) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      correct() {
+        this.playTone(523.25, 0.11);
+        setTimeout(() => this.playTone(659.25, 0.11), 85);
+        setTimeout(() => this.playTone(783.99, 0.22), 170);
+      },
+      wrong() {
+        this.playTone(250, 0.16, 'sawtooth', 0.08);
+        setTimeout(() => this.playTone(190, 0.22, 'sawtooth', 0.08), 110);
+      },
+      buzz() {
+        this.playTone(880, 0.07, 'triangle', 0.16);
+        setTimeout(() => this.playTone(1046.5, 0.18, 'triangle', 0.16), 75);
+      },
+      click() { this.playTone(460, 0.04, 'sine', 0.05); }
+    };
+
+    /*************************************************************************
+     * PHẦN 2: DỮ LIỆU BÀI 14 (NEW HSK 1 / 3.0)
+     *************************************************************************/
+    const STORAGE_KEYS = {
+      QUESTIONS: 'hsk1_l14_questions_v4',
+      LEADERBOARD: 'hsk1_l14_leaderboard_v3',
+      TEAMS: 'hsk1_l14_teams_v3'
+    };
+
+    const LESSON_META = {
+      title: 'Bài 14: 我看了一个电影',
+      sourceNote: 'Chỉ tập trung 3 trọng điểm ngữ pháp Bài 14: 动态助词“了(2)”, 离合词(1), 范围副词“都”. Từ vựng bài trước chỉ dùng để ghép câu củng cố Bài 14.',
+      vocab: [
+        { zh: '看电影', py: 'kàn diànyǐng', vi: 'xem phim' },
+        { zh: '了', py: 'le', vi: 'trợ từ động thái' },
+        { zh: '都', py: 'dōu', vi: 'đều' },
+        { zh: '上课', py: 'shàngkè', vi: 'lên lớp' },
+        { zh: '睡觉', py: 'shuìjiào', vi: 'ngủ' },
+        { zh: '吃饭', py: 'chīfàn', vi: 'ăn cơm' },
+        { zh: '唱歌', py: 'chànggē', vi: 'hát' },
+        { zh: '买', py: 'mǎi', vi: 'mua' },
+        { zh: '苹果', py: 'píngguǒ', vi: 'táo' }
+      ],
+      grammar: [
+        { title: '1. 动态助词 “了(2)”', formula: 'S + V + 了 + số lượng + O', desc: 'Đặt “了” ngay sau động từ, trước số lượng và tân ngữ để biểu thị hành động đã hoàn thành.', ex: '我看了一个电影。' },
+        { title: '2. 离合词(1) – Từ li hợp', formula: 'V + (了/số lượng) + O', desc: 'Với 看电影, 上课, 睡觉, 吃饭, 唱歌: thêm 了/số lượng vào GIỮA động từ và tân ngữ.', ex: '我睡了一个觉。 / ❌ 我睡觉了一个。' },
+        { title: '3. 范围副词 “都”', formula: 'S (số nhiều) + 都 + V / Adj', desc: 'Phó từ “đều”, luôn đứng SAU chủ ngữ số nhiều và TRƯỚC động từ hoặc tính từ.', ex: '他们都喜欢吃苹果。' }
+      ],
+      quickChars: ['我', '我们', '他们', '昨天', '今天', '明天', '看', '了', '都', '一个', '两件', '电影', '买', '吃', '苹果', '便宜', '贵', '衣服', '杯子', '多少钱', '正在', '睡觉', '呢', '要', '太', '冷', '下雪', '请', '给', '茶', '可以', '一下', '唱歌', '做饭', '上课', '。']
+    };
+
+    const ROUND_CONFIG = [
+      { id: 1, title: '认识词语', viTitle: 'Nhận diện từ vựng', points: 15, perQ: 3, count: 5, time: 15 },
+      { id: 2, title: '排列句子', viTitle: 'Sắp xếp câu đúng', points: 20, perQ: 5, count: 4, time: 30 },
+      { id: 3, title: '选择与填空', viTitle: 'Chọn từ & ngữ pháp', points: 20, perQ: 5, count: 4, time: 25 },
+      { id: 4, title: '情景表达', viTitle: 'Diễn đạt tình huống', points: 20, perQ: 10, count: 2, time: 45 },
+      { id: 5, title: '自由造句', viTitle: 'Tự do đặt câu', points: 25, perQ: 12.5, count: 2, time: 60 }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      // Vòng 1: Nhận diện từ vựng trọng tâm Bài 14
+      { id: 'r1_1', round: 1, scope: 'l14', tag: 'Từ li hợp', prompt: 'Chọn nghĩa đúng của từ sau:', targetZh: '看电影', targetPy: 'kàn diànyǐng', options: ['xem phim', 'đọc sách', 'nghe nhạc', 'ăn cơm'], answer: 0, explain: '看 (xem) + 电影 (phim) là từ li hợp Bài 14.' },
+      { id: 'r1_2', round: 1, scope: 'l14', tag: 'Từ li hợp', prompt: 'Chọn chữ Hán đúng cho nghĩa “đi ngủ”:', targetZh: '', targetPy: 'shuìjiào', options: ['上课', '吃饭', '睡觉', '唱歌'], answer: 2, explain: '睡觉 (shuìjiào) là từ li hợp nghĩa là ngủ.' },
+      { id: 'r1_3', round: 1, scope: 'l14', tag: 'Phó từ 都', prompt: 'Từ nào nghĩa là “đều” (đứng trước V)?', targetZh: '', targetPy: 'dōu', options: ['了', '都', '也', '在'], answer: 1, explain: '都 (dōu) là phó từ phạm vi đứng sau chủ ngữ số nhiều.' },
+      { id: 'r1_4', round: 1, scope: 'l14', tag: 'Trợ từ 了(2)', prompt: 'Từ nào đặt sau động từ biểu thị đã hoàn thành?', targetZh: '', targetPy: 'le', options: ['呢', '吗', '了', '都'], answer: 2, explain: '了(2) đặt sau động từ, trước số lượng và tân ngữ.' },
+      { id: 'r1_5', round: 1, scope: 'l14', tag: 'Từ li hợp', prompt: 'Chọn chữ Hán đúng cho nghĩa “lên lớp”:', targetZh: '', targetPy: 'shàngkè', options: ['唱歌', '上课', '吃饭', '睡觉'], answer: 1, explain: '上课 (shàngkè) nghĩa là lên lớp.' },
+
+      // Vòng 2: Sắp xếp câu đúng (ghép thêm từ vựng quen thuộc để củng cố Bài 14)
+      { id: 'r2_1', round: 2, scope: 'l14', tag: '了(2) • 离合词', prompt: 'Sắp xếp thành câu đúng (Hôm qua tôi đã xem một bộ phim):', tokens: [{ zh: '昨天', py: 'zuótiān' }, { zh: '我', py: 'wǒ' }, { zh: '看了', py: 'kàn le' }, { zh: '一个', py: 'yí gè' }, { zh: '电影', py: 'diànyǐng' }, { zh: '。', py: '' }], validOrders: ['昨天我看了一个电影。', '我昨天看了一个电影。'], correctZh: '昨天我看了一个电影。', explain: 'Tách từ li hợp 看电影: 看 + 了 + 一个 + 电影.' },
+      { id: 'r2_2', round: 2, scope: 'l14', tag: 'Phó từ 都', prompt: 'Sắp xếp thành câu đúng (Họ đều thích ăn táo):', tokens: [{ zh: '他们', py: 'tāmen' }, { zh: '都', py: 'dōu' }, { zh: '喜欢', py: 'xǐhuan' }, { zh: '吃', py: 'chī' }, { zh: '苹果', py: 'píngguǒ' }, { zh: '。', py: '' }], validOrders: ['他们都喜欢吃苹果。'], correctZh: '他们都喜欢吃苹果。', explain: '都 đứng sau chủ ngữ số nhiều 他们 và trước động từ 喜欢.' },
+      { id: 'r2_3', round: 2, scope: 'l14', tag: '了(2) • Mua sắm', prompt: 'Sắp xếp thành câu đúng (Tôi đã mua hai chiếc áo):', tokens: [{ zh: '我', py: 'wǒ' }, { zh: '买了', py: 'mǎi le' }, { zh: '两件', py: 'liǎng jiàn' }, { zh: '衣服', py: 'yīfu' }, { zh: '。', py: '' }], validOrders: ['我买了两件衣服。'], correctZh: '我买了两件衣服。', explain: 'V + 了 + số lượng (两件) + O (衣服).' },
+      { id: 'r2_4', round: 2, scope: 'l14', tag: '离合词 • 了(2)', prompt: 'Sắp xếp thành câu đúng (Hôm qua cô ấy ngủ một giấc rất ngon):', tokens: [{ zh: '她', py: 'tā' }, { zh: '昨天', py: 'zuótiān' }, { zh: '睡了', py: 'shuì le' }, { zh: '一个', py: 'yí gè' }, { zh: '觉', py: 'jiào' }, { zh: '。', py: '' }], validOrders: ['她昨天睡了一个觉。', '昨天她睡了一个觉。'], correctZh: '她昨天睡了一个觉。', explain: '睡觉 là từ li hợp: chèn 了一个 vào giữa 睡 và 觉.' },
+
+      // Vòng 3: Chọn từ & ngữ pháp trọng tâm Bài 14
+      { id: 'r3_1', round: 3, scope: 'l14', tag: '离合词(1)', prompt: 'Chọn câu ĐÚNG về vị trí của “了”:', sentenceZh: '我昨天 ______ 。', sentencePy: '', options: ['睡觉了一个', '睡了一个觉', '一个睡觉了', '了睡一个觉'], answer: 1, explain: 'Với từ li hợp 睡觉, chèn 了 + số lượng vào giữa: 睡了一个觉.' },
+      { id: 'r3_2', round: 3, scope: 'l14', tag: 'Phó từ 都', prompt: 'Chọn vị trí ĐÚNG của “都”:', sentenceZh: '① 我们 ② 喜欢 ③ 喝 ④ 茶。', sentencePy: 'wǒmen xǐhuan hē chá', options: ['① (trước 我们)', '② (giữa 我们 và 喜欢)', '③ (sau 喜欢)', '④ (cuối câu)'], answer: 1, explain: '都 luôn đứng SAU chủ ngữ số nhiều (我们) và TRƯỚC động từ (喜欢).' },
+      { id: 'r3_3', round: 3, scope: 'l14', tag: 'Trợ từ 了(2)', prompt: 'Điền vào chỗ trống:', sentenceZh: '妈妈在商店买 ______ 三个苹果。', sentencePy: 'Māma zài shāngdiàn mǎi ___ sān gè píngguǒ.', options: ['了', '都', '呢', '吗'], answer: 0, explain: 'Dùng 了 sau động từ 买, trước số lượng 三个 + tân ngữ 苹果.' },
+      { id: 'r3_4', round: 3, scope: 'l14', tag: '了(2) • 都', prompt: 'Chọn câu ĐÚNG:', sentenceZh: 'Bạn bè hôm qua đều đã đi hát:', sentencePy: '', options: ['朋友昨天都唱了歌', '都朋友昨天唱了歌', '朋友昨天了唱歌都', '朋友昨天唱歌了一个'], answer: 0, explain: '都 đứng sau chủ ngữ; từ li hợp 唱歌 tách thành 唱了歌.' },
+
+      // Vòng 4: Tình huống diễn đạt (CHỈ luyện ngữ pháp Bài 14, mượn từ vựng cũ để ghép câu)
+      { id: 'r4_1', round: 4, scope: 'l14', lesson: 'Bài 14', tag: 'Bài 14 • 了(2) & 电影', prompt: 'Kể hôm qua mình đã xem một bộ phim và mọi người đều thích.', hint: 'Gợi ý: 昨天我看了一个电影，大家都很喜欢。', keywords: ['看', '了', '电影', '都'], altKeywords: ['昨天', '一个', '喜欢'], sampleAnswer: '昨天我看了一个电影，大家都很喜欢。', grammarFocus: 'le_after_v' },
+      { id: 'r4_2', round: 4, scope: 'l14', lesson: 'Bài 14', tag: 'Bài 14 • 了(2) + 苹果', prompt: 'Kể bạn đã mua 3 quả táo ở cửa hàng và chúng đều rất ngon.', hint: 'Gợi ý: 我买了三个苹果，苹果都很好吃。', keywords: ['买', '了', '苹果'], altKeywords: ['都', '三个', '商店', '好吃'], sampleAnswer: '我买了三个苹果，苹果都很好吃。', grammarFocus: 'le_after_v' },
+      { id: 'r4_3', round: 4, scope: 'l14', lesson: 'Bài 14', tag: 'Bài 14 • 了(2) + 衣服', prompt: 'Nói với bạn hôm qua mình đã mua hai chiếc áo.', hint: 'Gợi ý: 昨天我买了两件衣服。', keywords: ['买', '了', '衣服'], altKeywords: ['昨天', '两件', '一件'], sampleAnswer: '昨天我买了两件衣服。', grammarFocus: 'le_after_v' },
+      { id: 'r4_4', round: 4, scope: 'l14', lesson: 'Bài 14', tag: 'Bài 14 • 都 + 茶', prompt: 'Nói bạn và gia đình đều thích uống trà.', hint: 'Gợi ý: 我和家人都喜欢喝茶。 / 我们都喜欢喝茶。', keywords: ['都', '茶'], altKeywords: ['我们', '喜欢', '喝', '家人'], sampleAnswer: '我们都喜欢喝茶。', grammarFocus: 'dou_after_subj' },
+      { id: 'r4_5', round: 4, scope: 'l14', lesson: 'Bài 14', tag: 'Bài 14 • 离合词 睡觉', prompt: 'Kể hôm qua bạn đã ngủ một giấc rất ngon.', hint: 'Gợi ý: 昨天我睡了一个觉。', keywords: ['睡', '了', '觉'], altKeywords: ['昨天', '一个', '很'], sampleAnswer: '昨天我睡了一个觉。', grammarFocus: 'le_after_v' },
+      { id: 'r4_6', round: 4, scope: 'l14', lesson: 'Bài 14', tag: 'Bài 14 • 离合词 唱歌', prompt: 'Kể bạn và bạn bè đã hát cùng nhau và mọi người đều rất vui.', hint: 'Gợi ý: 我和朋友唱了歌，我们都很开心。', keywords: ['唱', '了', '歌', '都'], altKeywords: ['朋友', '我们', '开心'], sampleAnswer: '我和朋友唱了歌，我们都很开心。', grammarFocus: 'dou_after_subj' },
+
+      // Vòng 5: Tự do đặt câu (CHỈ luyện trọng tâm Bài 14, ghép từ vựng cũ)
+      { id: 'r5_1', round: 5, scope: 'l14', tag: 'Bài 14 • 看了+电影+都', prompt: 'Dùng “看了 + 电影 + 都” đặt câu về buổi tối hôm qua:', requiredAll: ['看了', '电影', '都'], sampleSuggestion: '昨天我和朋友看了电影，我们都喜欢。', grammarFocus: 'le_and_dou' },
+      { id: 'r5_2', round: 5, scope: 'l14', tag: 'Bài 14 • 买了+苹果/衣服', prompt: 'Dùng “买了” + số lượng + (苹果 / 衣服 / 杯子) đặt một câu:', requiredAny: ['苹果', '衣服', '杯子'], requiredAll: ['买了'], sampleSuggestion: '今天我在商店买了两个杯子。', grammarFocus: 'le_after_v' },
+      { id: 'r5_3', round: 5, scope: 'l14', tag: 'Bài 14 • 离合词+了', prompt: 'Dùng từ li hợp (唱歌 / 睡觉 / 吃饭 / 上课) + “了” đặt câu:', requiredAny: ['唱', '睡', '吃', '上'], requiredAll: ['了'], sampleSuggestion: '昨天我和朋友吃了饭，也唱了歌。', grammarFocus: 'le_and_vo' },
+      { id: 'r5_4', round: 5, scope: 'l14', tag: 'Bài 14 • 我们/他们+都', prompt: 'Dùng “我们 / 他们 + 都” kết hợp với (茶 / 苹果 / 电影) đặt câu:', requiredAny: ['我们', '他们'], requiredAll: ['都'], sampleSuggestion: '我们都喜欢看电影，也喜欢喝茶。', grammarFocus: 'dou_after_subj' }
+    ];
+
+    /*************************************************************************
+     * PHẦN 3: HỆ THỐNG CHẤM ĐIỂM THÔNG MINH (VÒNG 4 & VÒNG 5)
+     *************************************************************************/
+    const Evaluator = {
+      normalize(str) {
+        return (str || '').trim().replace(/[\s\u3000]+/g, '').replace(/[。，！？、；：“”‘’.,!?;:'"()（）]/g, '');
+      },
+      evaluateSituation(input, q) {
+        const clean = this.normalize(input);
+        if (!clean || clean.length < 2) {
+          return { status: 'wrong', scoreRatio: 0, label: 'Chưa đủ nội dung ❌', feedback: 'Câu quá ngắn hoặc bỏ trống.', errors: ['Hãy nhập một câu hoàn chỉnh.'], suggestion: q.sampleAnswer };
+        }
+        const errors = [];
+        let score = 0;
+
+        if (/了(看|买|吃|睡|上|唱|去)/.test(clean)) errors.push('Đặt “了” TRƯỚC động từ (phải đặt sau: 看了, 买了).');
+        if (/^都(我们|他们|你们|我|他|她)/.test(clean)) errors.push('Đặt “都” TRƯỚC chủ ngữ (phải đặt sau: 我们都...).');
+        if (q.grammarFocus === 'gei_obj' && /给(一杯|一个|书|茶|水)/.test(clean)) errors.push('Cấu trúc 2 tân ngữ phải là 给 + người + vật (VD: 给我一杯茶).');
+        if (q.grammarFocus === 'tai_le' && clean.includes('太') && !clean.includes('了')) errors.push('Thiếu “了” cuối câu cảm thán (太 + Adj + 了).');
+        if (q.grammarFocus === 'zhengzai_ne' && !clean.includes('正在') && !clean.includes('在')) errors.push('Nên dùng 正在 + V + 呢.');
+
+        const hitKeywords = (q.keywords || []).filter(kw => clean.includes(kw));
+        if (hitKeywords.length === (q.keywords || []).length) score += 0.55;
+        else if (hitKeywords.length > 0) { score += 0.3; errors.push('Thiếu từ khóa: ' + q.keywords.filter(k => !clean.includes(k)).join(', ')); }
+        else errors.push('Chưa có từ khóa trọng tâm của tình huống.');
+
+        if ((q.timeWords && q.timeWords.some(tw => clean.includes(tw))) || (q.altKeywords && q.altKeywords.some(ak => clean.includes(ak)))) score += 0.2;
+        else if (clean.length >= 5) score += 0.1;
+
+        if (q.grammarFocus === 'le_after_v' && /看.*了|电影了/.test(clean) && !/了看/.test(clean)) score += 0.25;
+        else if (q.grammarFocus === 'dou_after_subj' && /(我们|他们|大家|你们).*都/.test(clean)) score += 0.25;
+        else if (q.grammarFocus === 'gei_obj' && /给(我|他|她|你)/.test(clean)) score += 0.25;
+        else if (q.grammarFocus === 'tai_le' && /太.+了/.test(clean)) score += 0.25;
+        else if (q.grammarFocus === 'keyi_yixia' && clean.includes('可以') && clean.includes('一下')) score += 0.25;
+        else if (hitKeywords.length === (q.keywords || []).length) score += 0.2;
+
+        if (errors.length === 0 && score >= 0.85) return { status: 'correct', scoreRatio: 1, label: 'Đúng & Tự nhiên ✅', feedback: 'Xuất sắc! Câu đúng ngữ pháp, trật tự từ.', errors, suggestion: q.sampleAnswer };
+        if (clean.length >= 4 && score >= 0.45) return { status: 'review', scoreRatio: 0.7, label: 'Cần giáo viên kiểm tra 🟡', feedback: 'Câu hợp lý nhưng ngoài kịch bản mẫu hoặc có lỗi nhỏ.', errors, suggestion: q.sampleAnswer };
+        return { status: 'wrong', scoreRatio: 0, label: 'Cần sửa lại ❌', feedback: 'Câu chưa đạt yêu cầu ngữ pháp/từ vựng.', errors, suggestion: q.sampleAnswer };
+      },
+      evaluateFreeSentence(input, q) {
+        const clean = this.normalize(input);
+        const errors = [];
+        if (!clean || clean.length < 3) {
+          return { status: 'wrong', scoreRatio: 0, label: 'Câu quá ngắn ❌', errors: ['Vui lòng nhập ≥4 chữ Hán.'], suggestion: q.sampleSuggestion };
+        }
+        const hasAll = (q.requiredAll || []).every(k => clean.includes(k));
+        const hasAny = !q.requiredAny || q.requiredAny.some(k => clean.includes(k));
+        const badLe = /了(看|买|吃|睡|上|唱|去|做|打)/.test(clean);
+        const badDou = /^都(我们|他们|你们|我|他|她)/.test(clean);
+        const badSplit = /(看电影了|睡觉了|吃饭了)(一个|两个|三个)/.test(clean);
+        const badTai = clean.includes('太') && !/太.+了/.test(clean);
+
+        if (!hasAll || !hasAny) errors.push('Thiếu từ khóa bắt buộc (' + (q.requiredAll || []).join(', ') + ').');
+        if (badLe) errors.push('Đặt “了” trước động từ.');
+        if (badDou) errors.push('Đặt “都” trước chủ ngữ.');
+        if (badSplit) errors.push('Tách sai từ li hợp.');
+        if (badTai) errors.push('Cấu trúc 太 + Adj + 了 chưa đầy đủ.');
+
+        const pass = [hasAll && hasAny, !badLe && !badSplit && !badTai, !badDou && !badLe, clean.length >= 5].filter(Boolean).length;
+        if (pass === 4 && errors.length === 0) return { status: 'correct', scoreRatio: 1, label: 'Tự đặt câu tốt ✅', errors, suggestion: q.sampleSuggestion };
+        if (pass >= 2) return { status: 'review', scoreRatio: 0.7, label: 'Cần giáo viên kiểm tra 🟡', errors, suggestion: q.sampleSuggestion };
+        return { status: 'wrong', scoreRatio: 0, label: 'Cần sửa lại ❌', errors, suggestion: q.sampleSuggestion };
+      }
+    };
+
+    /*************************************************************************
+     * PHẦN 4: QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+     *************************************************************************/
+    const AppState = {
+      screen: 'home',
+      mode: 'teacher',
+      scope: 'all',
+      studentName: 'Học sinh',
+      showPinyin: true,
+      questions: [],
+      teams: [
+        { id: 1, name: 'Đội 1', score: 0, likes: 0 },
+        { id: 2, name: 'Đội 2', score: 0, likes: 0 },
+        { id: 3, name: 'Đội 3', score: 0, likes: 0 },
+        { id: 4, name: 'Đội 4', score: 0, likes: 0 }
+      ],
+      leaderboard: [],
+      managePage: 0,
+      managePerPage: 5,
+      lbPage: 0,
+      session: {
+        roundIdx: 0, qIdx: 0, roundQuestions: [[],[],[],[],[]],
+        timer: 0, timerRef: null, paused: false, answered: false, showHint: false,
+        startTime: 0, totalTimeSec: 0, buzzedTeamId: null,
+        selectedTokens: [], results: []
+      },
+
+      init() {
+        try { this.questions = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUESTIONS)) || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)); } catch { this.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)); }
+        try { this.leaderboard = JSON.parse(localStorage.getItem(STORAGE_KEYS.LEADERBOARD)) || []; } catch { this.leaderboard = []; }
+        try { const t = localStorage.getItem(STORAGE_KEYS.TEAMS); if (t) this.teams = JSON.parse(t); } catch {}
+
+        window.addEventListener('keydown', (e) => {
+          if (this.screen !== 'play' || this.mode !== 'teacher') return;
+          if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+          if (['1', '2', '3', '4'].includes(e.key)) this.buzzTeam(parseInt(e.key, 10));
+          if (e.code === 'Space') { e.preventDefault(); this.togglePause(); }
+        });
+      },
+      saveQuestions() { localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(this.questions)); },
+      saveLeaderboard() { localStorage.setItem(STORAGE_KEYS.LEADERBOARD, JSON.stringify(this.leaderboard)); },
+      saveTeams() { localStorage.setItem(STORAGE_KEYS.TEAMS, JSON.stringify(this.teams)); },
+
+      togglePinyin() {
+        this.showPinyin = !this.showPinyin;
+        document.getElementById('pinyin-status').textContent = this.showPinyin ? 'BẬT' : 'TẮT';
+        SoundFX.click();
+        if (this.screen === 'play') UI.renderPlay();
+      },
+      toggleSound() {
+        SoundFX.enabled = !SoundFX.enabled;
+        document.getElementById('sound-icon').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      },
+      buzzTeam(teamId) {
+        if (this.session.buzzedTeamId !== null) return;
+        const team = this.teams.find(t => t.id === teamId);
+        if (!team) return;
+        this.session.buzzedTeamId = teamId;
+        team.likes += 1;
+        this.saveTeams();
+        SoundFX.buzz();
+        UI.spawnLikes(8);
+        UI.showToast(`👍 ${team.name} giành quyền trả lời!`, 'teal');
+        UI.renderPlay();
+      },
+      resetBuzz() { this.session.buzzedTeamId = null; UI.renderPlay(); },
+      awardTeam(teamId, pts) {
+        const team = this.teams.find(t => t.id === teamId);
+        if (!team) return;
+        team.score = Math.max(0, +(team.score + pts).toFixed(1));
+        this.saveTeams();
+        SoundFX.correct();
+        UI.showToast(`${team.name} +${pts}đ`, 'teal');
+        UI.renderPlay();
+      },
+      startGame(mode, scope) {
+        this.mode = mode;
+        this.scope = scope;
+        if (mode === 'student') {
+          const nameInput = document.getElementById('student-name-input');
+          if (nameInput && nameInput.value.trim()) this.studentName = nameInput.value.trim();
+        }
+        const roundQuestions = ROUND_CONFIG.map(rc => {
+          let pool = this.questions.filter(q => q.round === rc.id);
+          if (scope === 'l14') {
+            const f = pool.filter(q => q.scope === 'l14');
+            if (f.length >= 1) pool = f;
+          }
+          return pool;
+        });
+        this.session = {
+          roundIdx: 0, qIdx: 0, roundQuestions,
+          timer: ROUND_CONFIG[0].time, timerRef: null, paused: false, answered: false, showHint: false,
+          startTime: Date.now(), totalTimeSec: 0, buzzedTeamId: null, selectedTokens: [], results: []
+        };
+        UI.navigate('play');
+        this.startTimer();
+      },
+      filterCurrentRoundScope(newScope) {
+        const rc = ROUND_CONFIG[this.session.roundIdx];
+        let pool = this.questions.filter(q => q.round === rc.id);
+        if (newScope === 'l14') {
+          const f = pool.filter(q => q.scope === 'l14');
+          if (f.length >= 1) pool = f;
+        }
+        this.session.roundQuestions[this.session.roundIdx] = pool;
+        this.session.qIdx = 0;
+        this.session.answered = false;
+        this.session.showHint = false;
+        this.startTimer();
+        UI.renderPlay();
+      },
+      jumpQuestionInRound(idx) {
+        const list = this.session.roundQuestions[this.session.roundIdx];
+        if (idx < 0 || idx >= list.length) return;
+        this.session.qIdx = idx;
+        this.session.answered = false;
+        this.session.showHint = false;
+        this.startTimer();
+        UI.renderPlay();
+      },
+      startTimer() {
+        this.stopTimer();
+        const rc = ROUND_CONFIG[this.session.roundIdx];
+        this.session.timer = rc.time;
+        this.session.paused = false;
+        this.session.timerRef = setInterval(() => {
+          if (this.session.paused || this.session.answered) return;
+          this.session.timer--;
+          const el = document.getElementById('timer-display');
+          if (el) el.textContent = `${this.session.timer}s`;
+          if (this.session.timer <= 0) { this.stopTimer(); SoundFX.wrong(); UI.showToast('Hết giờ!', 'coral'); }
+        }, 1000);
+      },
+      stopTimer() { if (this.session.timerRef) { clearInterval(this.session.timerRef); this.session.timerRef = null; } },
+      togglePause() { this.session.paused = !this.session.paused; UI.renderPlay(); },
+      currentQuestion() { return this.session.roundQuestions[this.session.roundIdx][this.session.qIdx]; },
+      recordResult(status, points, maxPoints, studentAnswer = '', evalData = null) {
+        const q = this.currentQuestion();
+        const rc = ROUND_CONFIG[this.session.roundIdx];
+        this.session.results = this.session.results.filter(r => r.qId !== q.id);
+        this.session.results.push({ round: rc.id, qId: q.id, tag: q.tag || rc.viTitle, status, points, maxPoints, studentAnswer, evalData });
+      },
+      nextQuestion() {
+        this.stopTimer();
+        this.session.answered = false;
+        this.session.showHint = false;
+        this.session.buzzedTeamId = null;
+        this.session.selectedTokens = [];
+        const curQs = this.session.roundQuestions[this.session.roundIdx];
+        if (this.session.qIdx + 1 < curQs.length) { this.session.qIdx++; this.startTimer(); UI.renderPlay(); }
+        else if (this.session.roundIdx + 1 < ROUND_CONFIG.length) { this.session.roundIdx++; this.session.qIdx = 0; this.startTimer(); UI.renderPlay(); }
+        else this.finishGame();
+      },
+      finishGame() {
+        this.stopTimer();
+        this.session.totalTimeSec = Math.round((Date.now() - this.session.startTime) / 1000);
+        const totalScore = Math.round(this.session.results.reduce((s, r) => s + r.points, 0) * 10) / 10;
+        this.leaderboard.unshift({
+          name: this.mode === 'teacher' ? 'Lớp học (GV)' : this.studentName,
+          mode: this.mode === 'teacher' ? 'Giáo viên' : 'Tự luyện',
+          score: totalScore, timeSec: this.session.totalTimeSec,
+          date: new Date().toLocaleDateString('vi-VN')
+        });
+        this.leaderboard = this.leaderboard.slice(0, 30);
+        this.saveLeaderboard();
+        UI.navigate('result');
+      }
+    };
+
+    /*************************************************************************
+     * PHẦN 5: GIAO DIỆN CHỮ LỚN 40-50PT & KHÔNG THANH CUỘN
+     *************************************************************************/
+    const UI = {
+      el() { return document.getElementById('main-content'); },
+
+      navigate(screen) {
+        if (screen !== 'play') AppState.stopTimer();
+        AppState.screen = screen;
+        if (screen === 'home') this.renderHome();
+        else if (screen === 'setup') this.renderSetup('vocab');
+        else if (screen === 'guide') this.renderGuide();
+        else if (screen === 'play') this.renderPlay();
+        else if (screen === 'manage') this.renderManage();
+        else if (screen === 'leaderboard') this.renderLeaderboard();
+        else if (screen === 'result') this.renderResult();
+      },
+
+      showToast(msg, color = 'slate') {
+        const box = document.getElementById('toast-container');
+        const cls = color === 'teal' ? 'bg-teal-600' : color === 'coral' ? 'bg-coral-600' : 'bg-slate-800';
+        const t = document.createElement('div');
+        t.className = `${cls} text-white px-4 py-2.5 rounded-xl shadow-xl text-base font-extrabold animate-fade-in`;
+        t.textContent = msg;
+        box.appendChild(t);
+        setTimeout(() => t.remove(), 2200);
+      },
+
+      spawnLikes(count = 8) {
+        for (let i = 0; i < count; i++) {
+          const s = document.createElement('span');
+          s.className = 'like-particle';
+          s.textContent = i % 2 === 0 ? '👍' : '❤️';
+          s.style.left = (20 + Math.random() * 60) + 'vw';
+          s.style.bottom = (15 + Math.random() * 15) + 'vh';
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 1100);
+        }
+      },
+
+      openModal(html) {
+        document.getElementById('modal-box').innerHTML = html;
+        const ov = document.getElementById('modal-overlay');
+        ov.classList.remove('hidden'); ov.classList.add('flex');
+      },
+      closeModal() {
+        const ov = document.getElementById('modal-overlay');
+        ov.classList.add('hidden'); ov.classList.remove('flex');
+      },
+
+      /* ---------- 1. TRANG CHỦ ---------- */
+      renderHome() {
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col justify-center items-center text-center max-w-6xl mx-auto w-full animate-fade-in gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-red-600/85 border border-amber-300/80 text-amber-100 font-extrabold text-sm mb-2 shadow-md">
+                <span>🎅</span><span>Merry Christmas • Đêm Giáng sinh Học Tiếng Trung</span><span>✨</span>
+              </div>
+              <h2 class="text-zh-hero font-black text-amber-50 tracking-tight xmas-glow">
+                HSK1 – <span class="text-amber-300 font-zh">挑战汉语</span>
+              </h2>
+              <p class="text-zh-q font-black text-emerald-300 mt-1 drop-shadow">
+                <span class="font-zh">我看了一个电影</span>
+              </p>
+              <p class="text-vi-body font-bold text-slate-200 mt-1">Tổng kết Bài 14 New HSK 1 (3.0) • <strong class="text-amber-300">了(2)</strong> • <strong class="text-amber-300">离合词(1)</strong> • <strong class="text-amber-300">都</strong></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 w-full max-w-5xl">
+              <button onclick="AppState.mode='teacher'; UI.navigate('setup')" class="group text-left xmas-card p-5 rounded-2xl border-4 border-red-400 hover:border-amber-400 transition flex flex-col justify-between">
+                <div>
+                  <h3 class="text-title-big font-black text-red-700">👩‍🏫 Giáo viên trình chiếu</h3>
+                  <p class="text-vi-body text-slate-700 mt-1 font-semibold">Thả Like 👍 giành quyền, phím <strong>1–4</strong> cho 4 đội cùng luyện tập.</p>
+                </div>
+                <div class="mt-2 text-red-700 font-black text-lg">🎄 Vào chọn bài →</div>
+              </button>
+
+              <button onclick="AppState.mode='student'; UI.navigate('setup')" class="group text-left xmas-card p-5 rounded-2xl border-4 border-emerald-500 hover:border-amber-400 transition flex flex-col justify-between">
+                <div>
+                  <h3 class="text-title-big font-black text-emerald-800">🧑‍🎓 Học sinh tự luyện</h3>
+                  <p class="text-vi-body text-slate-700 mt-1 font-semibold">Chơi cá nhân <strong>không tính điểm</strong>, tự ôn 5 vòng nhẹ nhàng & xem gợi ý ngay.</p>
+                </div>
+                <div class="mt-2 text-emerald-800 font-black text-lg">🎁 Bắt đầu ngay →</div>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="UI.navigate('guide')" class="px-5 py-2 rounded-xl bg-white/95 border-2 border-amber-300 text-slate-900 font-extrabold text-lg hover:bg-amber-50 shadow-md">📖 Hướng dẫn</button>
+              <button onclick="UI.navigate('manage')" class="px-5 py-2 rounded-xl bg-white/95 border-2 border-amber-300 text-slate-900 font-extrabold text-lg hover:bg-amber-50 shadow-md">⚙️ Quản lý câu hỏi</button>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- 2. CHỌN BÀI & PHẠM VI (2 CỘT, CHỮ TO) ---------- */
+      renderSetup(activeTab = 'vocab') {
+        const rightHTML = activeTab === 'vocab'
+          ? `<div class="grid grid-cols-3 gap-2.5 h-full">${LESSON_META.vocab.map(v => `
+              <div class="bg-slate-50 rounded-xl p-2.5 border-2 border-slate-200 flex flex-col justify-center text-center">
+                <div class="font-zh font-black text-opt text-slate-800">${v.zh}</div>
+                <div class="text-sm text-teal-700 font-bold">${v.py}</div>
+                <div class="text-base font-bold text-slate-600 truncate">${v.vi}</div>
+              </div>`).join('')}</div>`
+          : `<div class="flex flex-col justify-center gap-2.5 h-full">${LESSON_META.grammar.map(g => `
+              <div class="bg-slate-50 rounded-xl p-3 border-2 border-slate-200">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-coral-600 text-lg">${g.title}</span>
+                  <span class="text-sm font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-300">${g.formula}</span>
+                </div>
+                <p class="text-vi-body text-slate-700 mt-1">${g.desc}</p>
+                <div class="text-2xl font-zh font-black text-slate-900 mt-1">${g.ex}</div>
+              </div>`).join('')}</div>`;
+
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col gap-2.5 max-w-6xl mx-auto w-full animate-fade-in">
+            <div class="flex items-center justify-between shrink-0">
+              <h2 class="text-prompt-vi font-black text-amber-100 xmas-glow">🎄 Thiết lập • <span class="text-amber-300">${AppState.mode === 'teacher' ? 'Giáo viên trình chiếu' : 'Học sinh tự luyện (Không tính điểm)'}</span></h2>
+              <button onclick="UI.navigate('home')" class="text-base font-extrabold text-amber-100 hover:text-amber-300">← Quay lại</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+              <div class="lg:col-span-5 xmas-card rounded-2xl p-4 shadow-card border-2 flex flex-col justify-between gap-2">
+                <div class="space-y-2.5">
+                  <div class="bg-amber-50 border-2 border-amber-200 text-amber-900 p-2.5 rounded-xl text-sm font-semibold leading-snug">
+                    📌 ${LESSON_META.sourceNote}
+                  </div>
+                  ${AppState.mode === 'student' ? `
+                    <input id="student-name-input" value="${AppState.studentName}" class="w-full border-2 border-emerald-400 rounded-xl px-3 py-2 text-xl font-bold focus:outline-none focus:border-emerald-600" placeholder="Nhập tên của bạn..." />
+                  ` : ''}
+                  <div class="space-y-2">
+                    <div class="border-2 border-red-500 bg-red-50 rounded-xl px-3.5 py-3 flex items-center gap-3">
+                      <span class="text-xl">🎯</span>
+                      <span class="font-extrabold text-lg text-slate-800">Chỉ trọng tâm Bài 14 (了(2), 离合词, 都)</span>
+                    </div>
+                  </div>
+                </div>
+                <button onclick="AppState.startGame(AppState.mode, 'l14')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-700 hover:to-amber-600 text-white font-black text-xl shadow-md transition">
+                  🎅 BẮT ĐẦU 5 VÒNG LUYỆN TẬP
+                </button>
+              </div>
+
+              <div class="lg:col-span-7 xmas-card rounded-2xl p-4 shadow-card border-2 flex flex-col min-h-0">
+                <div class="flex gap-2 mb-2.5 shrink-0">
+                  <button onclick="UI.renderSetup('vocab')" class="px-4 py-1.5 rounded-lg text-base font-extrabold ${activeTab === 'vocab' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">1. Từ vựng trọng tâm</button>
+                  <button onclick="UI.renderSetup('grammar')" class="px-4 py-1.5 rounded-lg text-base font-extrabold ${activeTab === 'grammar' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">2. Ngữ pháp (3 điểm)</button>
+                </div>
+                <div class="flex-1 min-h-0 overflow-hidden">${rightHTML}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- 3. HƯỚNG DẪN LUẬT CHƠI ---------- */
+      renderGuide() {
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col justify-center max-w-6xl mx-auto w-full gap-4 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <h2 class="text-title-big font-black text-amber-100 xmas-glow">🎄 Cơ cấu 5 vòng chơi Đêm Giáng sinh</h2>
+              <button onclick="UI.navigate('home')" class="text-lg font-extrabold text-amber-100 hover:text-amber-300">← Quay lại</button>
+            </div>
+            <div class="grid grid-cols-5 gap-3">
+              ${ROUND_CONFIG.map(r => `
+                <div class="xmas-card rounded-2xl p-4 border-2 text-center">
+                  <div class="text-base font-black text-red-600">VÒNG ${r.id}</div>
+                  <div class="font-zh font-black text-2xl text-slate-900 mt-1">${r.title}</div>
+                  <div class="text-sm font-bold text-slate-600 mt-0.5">${r.viTitle}</div>
+                  <div class="mt-2 inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-sm">❄️ Luyện tập</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="xmas-card rounded-2xl p-5 border-2 grid grid-cols-2 gap-6 text-vi-body font-semibold text-slate-800">
+              <div>
+                <h3 class="font-black text-red-700 text-xl mb-1.5">🎅 Giáo viên (Phím tắt 1–4)</h3>
+                <p>Nhấn phím <strong>1, 2, 3, 4</strong> hoặc nút 👍 để đội nhanh nhất giành quyền trả lời cùng nhau trong không khí Giáng sinh vui vẻ.</p>
+              </div>
+              <div>
+                <h3 class="font-black text-emerald-800 text-xl mb-1.5">🎁 Học sinh (Không tính điểm)</h3>
+                <p>Tự luyện cá nhân thoải mái không áp lực điểm số, được gợi ý cấu trúc ngữ pháp & sửa lỗi <strong>了 / 都 / từ li hợp</strong> ngay lập tức.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- 4. MÀN HÌNH CHƠI 5 VÒNG (CHỮ HÁN 40-50PT, KHÔNG CUỘN) ---------- */
+      renderPlay() {
+        const s = AppState.session;
+        const rc = ROUND_CONFIG[s.roundIdx];
+        const q = AppState.currentQuestion();
+        if (!q) { AppState.nextQuestion(); return; }
+
+        const totalQs = s.roundQuestions.reduce((sum, arr) => sum + arr.length, 0);
+        const doneQs = s.roundQuestions.slice(0, s.roundIdx).reduce((sum, arr) => sum + arr.length, 0) + s.qIdx;
+        const pct = Math.round((doneQs / Math.max(1, totalQs)) * 100);
+
+        let bodyHTML = '';
+
+        // Vòng 1 & 3: Trắc nghiệm cỡ lớn
+        if (rc.id === 1 || rc.id === 3) {
+          bodyHTML = `
+            <div class="flex-1 flex flex-col justify-center min-h-0 gap-2">
+              ${q.targetZh ? `<div class="text-center"><div class="font-zh text-zh-hero font-black text-slate-900">${q.targetZh}</div>${AppState.showPinyin && q.targetPy ? `<div class="text-teal-700 font-extrabold text-2xl">${q.targetPy}</div>` : ''}</div>` : ''}
+              ${q.sentenceZh ? `<div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2 text-center"><div class="font-zh text-zh-q font-black text-slate-900">${q.sentenceZh}</div>${AppState.showPinyin && q.sentencePy ? `<div class="text-teal-700 font-bold text-xl">${q.sentencePy}</div>` : ''}</div>` : ''}
+              ${!q.targetZh && !q.sentenceZh && AppState.showPinyin && q.targetPy ? `<div class="text-center text-teal-700 font-black text-4xl">${q.targetPy}</div>` : ''}
+              <div class="grid grid-cols-2 gap-3 mt-1">
+                ${q.options.map((opt, idx) => {
+                  let cls = 'bg-white border-4 border-slate-200 hover:border-coral-500 text-slate-900';
+                  if (s.answered) cls = idx === q.answer ? 'bg-emerald-50 border-4 border-emerald-500 text-emerald-900' : 'bg-slate-50 border-4 border-slate-200 text-slate-400 opacity-70';
+                  return `<button onclick="UI.handleMCQ(${idx})" ${s.answered ? 'disabled' : ''} class="${cls} px-5 py-3.5 rounded-2xl text-left font-black text-opt transition flex items-center gap-3 shadow-sm">
+                    <span class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 text-xl flex items-center justify-center shrink-0">${['A','B','C','D'][idx]}</span>
+                    <span class="${/[\u4e00-\u9fa5]/.test(opt) ? 'font-zh' : ''} truncate">${opt}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Vòng 2: Thẻ từ sắp xếp cực to
+        if (rc.id === 2) {
+          const chosen = s.selectedTokens.length
+            ? s.selectedTokens.map((tIdx, pos) => `<button onclick="UI.removeToken(${pos})" class="word-chip bg-teal-600 text-white px-5 py-2 rounded-2xl font-zh text-token font-black shadow-md">${q.tokens[tIdx].zh}${AppState.showPinyin ? `<span class="block text-sm font-vi font-bold opacity-95">${q.tokens[tIdx].py}</span>` : ''}</button>`).join('')
+            : `<span class="text-slate-400 text-2xl font-bold italic">Chạm các thẻ từ bên dưới để ghép câu...</span>`;
+          bodyHTML = `
+            <div class="flex-1 flex flex-col justify-center gap-3 min-h-0">
+              <div class="min-h-[92px] bg-slate-50 border-4 border-dashed border-teal-400 rounded-2xl p-3 flex flex-wrap gap-3 items-center justify-center">${chosen}</div>
+              <div class="flex flex-wrap gap-3 justify-center">
+                ${(q.tokens || []).map((tk, idx) => {
+                  const used = s.selectedTokens.includes(idx);
+                  return `<button onclick="UI.pickToken(${idx})" ${used || s.answered ? 'disabled' : ''} class="word-chip px-5 py-2 rounded-2xl border-2 font-zh text-token font-black shadow-sm ${used ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white border-slate-300 hover:border-coral-500 text-slate-900'}">${tk.zh}${AppState.showPinyin ? `<span class="block text-sm font-vi font-bold text-teal-700">${tk.py}</span>` : ''}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex justify-end">
+                <button onclick="UI.checkRound2()" ${s.answered || !s.selectedTokens.length ? 'disabled' : ''} class="px-6 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-lg disabled:opacity-50">✅ Kiểm tra câu</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Vòng 4 & 5: Ô gõ chữ Hán cực lớn + nút chèn nhanh + xem gợi ý
+        if (rc.id === 4 || rc.id === 5) {
+          const curList = s.roundQuestions[s.roundIdx];
+          const hintBox = (s.showHint || s.answered) && q.hint
+            ? `<div class="text-lg sm:text-xl font-extrabold text-teal-900 bg-teal-50 border-2 border-teal-300 rounded-xl px-4 py-1 text-center animate-fade-in">💡 ${q.hint}</div>`
+            : '';
+          bodyHTML = `
+            <div class="flex-1 flex flex-col justify-center gap-2 min-h-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-coral-700 bg-coral-50 border border-coral-200 px-2.5 py-0.5 rounded-lg">🎯 Trọng tâm Bài 14</span>
+                  <span class="text-xs font-extrabold text-slate-500 ml-1">Chuyển câu:</span>
+                  ${curList.map((_, i) => `<button onclick="AppState.jumpQuestionInRound(${i})" class="w-7 h-7 rounded-lg text-xs font-black border ${i === s.qIdx ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${i + 1}</button>`).join('')}
+                </div>
+                ${q.hint && !s.showHint && !s.answered ? `<button onclick="AppState.session.showHint=true; UI.renderPlay()" class="px-3 py-0.5 rounded-lg bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs font-black hover:bg-amber-200">💡 Xem gợi ý</button>` : ''}
+              </div>
+              ${hintBox}
+              <input id="free-answer-input" type="text" placeholder="Gõ câu tiếng Trung tại đây..." ${s.answered ? 'disabled' : ''} class="w-full px-5 py-2 rounded-2xl border-4 border-slate-300 focus:border-teal-500 focus:outline-none font-zh font-bold text-input-big bg-white" />
+              <div class="flex flex-wrap gap-1 justify-center">
+                ${LESSON_META.quickChars.map(c => `<button type="button" onclick="UI.insertChar('${c}')" ${s.answered ? 'disabled' : ''} class="px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-teal-100 text-slate-900 font-zh text-lg font-black border border-slate-300">${c}</button>`).join('')}
+              </div>
+              <div class="flex justify-end">
+                <button onclick="UI.submitWritten()" ${s.answered ? 'disabled' : ''} class="px-6 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-lg disabled:opacity-50">📝 Nộp câu & Chấm điểm</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Thanh phản hồi sau khi trả lời
+        let feedbackBar = '';
+        if (s.answered) {
+          const r = s.results.find(x => x.qId === q.id);
+          const ev = r?.evalData;
+          const bCls = r?.status === 'correct' ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : r?.status === 'review' ? 'bg-amber-50 border-amber-400 text-amber-950' : 'bg-rose-50 border-rose-400 text-rose-950';
+          feedbackBar = `
+            <div class="mt-2 rounded-xl border-2 px-4 py-2 flex items-center justify-between gap-2 shrink-0 ${bCls}">
+              <div class="text-base sm:text-lg font-bold truncate">
+                <strong>${ev?.label || (r?.status === 'correct' ? 'Chính xác! 🎉' : 'Thử lại nhé! 💪')}</strong>
+                <span class="ml-1.5">${ev?.errors?.length ? ev.errors[0] : (q.explain || ev?.feedback || '')}</span>
+                ${(q.correctZh || ev?.suggestion) ? `<span class="font-zh font-black text-xl ml-2 text-slate-900">→ ${q.correctZh || ev?.suggestion}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${AppState.mode === 'teacher' && (rc.id === 4 || rc.id === 5) ? `
+                  <button onclick="UI.teacherOverride('${q.id}','correct',0)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm font-black">Đúng</button>
+                  <button onclick="UI.teacherOverride('${q.id}','wrong',0)" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-sm font-black">Chưa đúng</button>
+                ` : ''}
+                <button onclick="AppState.nextQuestion()" class="px-5 py-1.5 rounded-xl bg-slate-900 text-white font-black text-base">Câu tiếp →</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Thanh 4 đội gọn & dễ nhìn cho Giáo viên (không áp lực điểm nếu chỉ muốn vui vẻ)
+        const teacherBar = AppState.mode === 'teacher' ? `
+          <div class="mt-2 xmas-card rounded-xl px-3 py-1.5 border-2 shrink-0">
+            <div class="grid grid-cols-4 gap-2 items-center">
+              ${AppState.teams.map(t => {
+                const buzz = s.buzzedTeamId === t.id;
+                return `<div class="rounded-lg border-2 px-2.5 py-1 flex items-center justify-between gap-1 ${buzz ? 'border-red-500 bg-red-50 ring-2 ring-red-200' : 'border-slate-200 bg-slate-50'}">
+                  <div class="leading-tight"><div class="text-sm font-black text-slate-800">${t.name}</div><div class="text-xs font-extrabold text-emerald-700">${t.likes} lượt 👍</div></div>
+                  <div class="flex gap-1">
+                    <button onclick="AppState.buzzTeam(${t.id})" class="px-2.5 py-1 rounded-lg ${buzz ? 'bg-red-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-800'} text-sm font-black">${buzz ? 'GIÀNH!' : '👍'}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col max-w-6xl mx-auto w-full animate-fade-in">
+            <div class="flex items-center justify-between gap-2 shrink-0 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-0.5 rounded-full bg-red-600 text-amber-100 border border-amber-300/70 font-black text-sm">🎄 VÒNG ${rc.id}: ${rc.title}</span>
+                <span class="text-base font-extrabold text-amber-50">Câu ${s.qIdx + 1}/${s.roundQuestions[s.roundIdx].length}</span>
+                <span class="text-sm font-bold px-2.5 py-0.5 rounded-full bg-emerald-900/80 text-emerald-100 border border-emerald-400/60">${q.tag || rc.viTitle}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${AppState.mode === 'teacher' ? `<button onclick="AppState.resetBuzz()" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-slate-900 text-sm font-extrabold">Mở khóa Like</button>` : `<span class="px-3 py-0.5 rounded-lg bg-emerald-800/90 border border-emerald-300/60 text-emerald-100 text-sm font-extrabold">🎁 Chế độ không tính điểm</span>`}
+                <button onclick="AppState.togglePause()" class="px-2.5 py-0.5 rounded-lg bg-white border-2 border-amber-300 text-sm font-black">${s.paused ? '▶' : '⏸'}</button>
+                <div class="px-3 py-0.5 rounded-lg bg-slate-950/90 border border-amber-300/60 text-amber-200 font-mono font-black text-lg" id="timer-display">${s.timer}s</div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-900/60 rounded-full overflow-hidden mb-1.5 shrink-0 border border-amber-300/30">
+              <div class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <div class="flex-1 min-h-0 xmas-card rounded-2xl p-4 sm:p-5 border-2 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 shrink-0">
+                <h3 class="text-prompt-vi font-black text-slate-900">${q.prompt}</h3>
+                <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full shrink-0">❄️ Tự luyện</span>
+              </div>
+              ${bodyHTML}
+              ${feedbackBar}
+            </div>
+
+            ${teacherBar}
+          </div>
+        `;
+      },
+
+      insertChar(ch) {
+        const inp = document.getElementById('free-answer-input');
+        if (!inp || inp.disabled) return;
+        inp.value += ch; inp.focus();
+      },
+      handleMCQ(idx) {
+        if (AppState.session.answered) return;
+        const q = AppState.currentQuestion();
+        const rc = ROUND_CONFIG[AppState.session.roundIdx];
+        AppState.session.answered = true;
+        const ok = idx === q.answer;
+        ok ? SoundFX.correct() : SoundFX.wrong();
+        AppState.recordResult(ok ? 'correct' : 'wrong', ok ? rc.perQ : 0, rc.perQ, q.options[idx]);
+        this.renderPlay();
+      },
+      pickToken(idx) { if (!AppState.session.answered) { SoundFX.click(); AppState.session.selectedTokens.push(idx); this.renderPlay(); } },
+      removeToken(pos) { if (!AppState.session.answered) { AppState.session.selectedTokens.splice(pos, 1); this.renderPlay(); } },
+      checkRound2() {
+        const q = AppState.currentQuestion();
+        const rc = ROUND_CONFIG[AppState.session.roundIdx];
+        const joined = AppState.session.selectedTokens.map(i => q.tokens[i].zh).join('');
+        const ok = q.validOrders.some(v => Evaluator.normalize(v) === Evaluator.normalize(joined));
+        AppState.session.answered = true;
+        ok ? SoundFX.correct() : SoundFX.wrong();
+        AppState.recordResult(ok ? 'correct' : 'wrong', ok ? rc.perQ : 0, rc.perQ, joined);
+        this.renderPlay();
+      },
+      submitWritten() {
+        const input = (document.getElementById('free-answer-input')?.value || '').trim();
+        const q = AppState.currentQuestion();
+        const rc = ROUND_CONFIG[AppState.session.roundIdx];
+        const ev = rc.id === 4 ? Evaluator.evaluateSituation(input, q) : Evaluator.evaluateFreeSentence(input, q);
+        const pts = Math.round(rc.perQ * ev.scoreRatio * 10) / 10;
+        AppState.session.answered = true;
+        ev.status === 'correct' ? SoundFX.correct() : SoundFX.click();
+        AppState.recordResult(ev.status, pts, rc.perQ, input, ev);
+        this.renderPlay();
+      },
+      teacherOverride(qId, status, pts) {
+        const r = AppState.session.results.find(x => x.qId === qId);
+        if (!r) return;
+        r.status = status; r.points = pts;
+        this.showToast(`Đã cập nhật: ${pts}đ`, 'teal');
+        this.renderPlay();
+      },
+
+      /* ---------- 5. QUẢN LÝ KHO CÂU HỎI (PHÂN TRANG) ---------- */
+      renderManage() {
+        const total = AppState.questions.length;
+        const per = AppState.managePerPage;
+        const maxPage = Math.max(0, Math.ceil(total / per) - 1);
+        if (AppState.managePage > maxPage) AppState.managePage = maxPage;
+        const slice = AppState.questions.slice(AppState.managePage * per, (AppState.managePage + 1) * per);
+
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col max-w-6xl mx-auto w-full gap-2.5 animate-fade-in">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <div>
+                <h2 class="text-prompt-vi font-black text-slate-800">⚙️ Kho câu hỏi (${total} câu)</h2>
+                <p class="text-xs font-bold text-amber-800">Lưu cục bộ trên trình duyệt (localStorage), chưa đồng bộ giữa nhiều thiết bị.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="UI.openAddModal()" class="px-4 py-1.5 rounded-xl bg-teal-600 text-white font-black text-base">+ Thêm</button>
+                <button onclick="UI.resetQuestions()" class="px-4 py-1.5 rounded-xl bg-slate-200 text-slate-800 font-black text-base">Khôi phục</button>
+                <button onclick="UI.navigate('home')" class="px-4 py-1.5 rounded-xl bg-white border-2 border-slate-300 text-slate-800 font-black text-base">Đóng</button>
+              </div>
+            </div>
+
+            <div class="flex-1 bg-white rounded-2xl border-2 border-slate-200 shadow-card overflow-hidden flex flex-col justify-between">
+              <table class="w-full text-left text-base">
+                <thead class="bg-slate-50 border-b-2 border-slate-200 text-slate-700 font-black">
+                  <tr><th class="p-3 w-24">Vòng</th><th class="p-3">Nội dung</th><th class="p-3 w-36">Nhãn</th><th class="p-3 w-24 text-right">Xóa</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${slice.map((q, i) => {
+                    const realIdx = AppState.managePage * per + i;
+                    return `<tr class="hover:bg-slate-50">
+                      <td class="p-3 font-black text-coral-600">Vòng ${q.round}</td>
+                      <td class="p-3"><div class="font-bold text-slate-900 truncate max-w-lg">${q.prompt}</div><div class="text-slate-600 font-zh text-xl font-bold truncate max-w-lg">${q.targetZh || q.sentenceZh || q.correctZh || q.sampleAnswer || ''}</div></td>
+                      <td class="p-3"><span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">${q.tag || 'Chung'}</span></td>
+                      <td class="p-3 text-right"><button onclick="UI.deleteQuestion(${realIdx})" class="text-rose-600 font-black hover:underline">Xóa</button></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+              <div class="bg-slate-50 border-t-2 border-slate-200 px-4 py-2 flex items-center justify-between text-base font-bold">
+                <span>Trang ${AppState.managePage + 1} / ${maxPage + 1}</span>
+                <div class="flex gap-2">
+                  <button onclick="AppState.managePage=Math.max(0,AppState.managePage-1); UI.renderManage()" class="px-3.5 py-1 rounded-lg bg-white border-2 border-slate-300 font-black">← Trước</button>
+                  <button onclick="AppState.managePage=Math.min(${maxPage},AppState.managePage+1); UI.renderManage()" class="px-3.5 py-1 rounded-lg bg-white border-2 border-slate-300 font-black">Sau →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      openAddModal() {
+        this.openModal(`
+          <h3 class="font-black text-2xl text-slate-800 mb-3">Thêm câu hỏi trắc nghiệm (Vòng 1)</h3>
+          <div class="space-y-2.5 text-base">
+            <input id="mq-prompt" class="w-full border-2 rounded-xl p-2.5 font-bold" value="Chọn nghĩa đúng của từ sau:" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mq-zh" class="border-2 rounded-xl p-2.5 font-zh text-xl font-bold" placeholder="Chữ Hán (VD: 打电话)" />
+              <input id="mq-py" class="border-2 rounded-xl p-2.5 font-bold" placeholder="Pinyin (VD: dǎ diànhuà)" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mq-o0" class="border-2 rounded-xl p-2.5 font-bold" placeholder="Đáp án A (Đúng)" />
+              <input id="mq-o1" class="border-2 rounded-xl p-2.5 font-bold" placeholder="Đáp án B" />
+              <input id="mq-o2" class="border-2 rounded-xl p-2.5 font-bold" placeholder="Đáp án C" />
+              <input id="mq-o3" class="border-2 rounded-xl p-2.5 font-bold" placeholder="Đáp án D" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="UI.closeModal()" class="px-5 py-2 rounded-xl bg-slate-200 font-black">Hủy</button>
+              <button onclick="UI.saveNewQuestion()" class="px-5 py-2 rounded-xl bg-teal-600 text-white font-black">Lưu</button>
+            </div>
+          </div>
+        `);
+      },
+      saveNewQuestion() {
+        const prompt = document.getElementById('mq-prompt').value.trim();
+        const targetZh = document.getElementById('mq-zh').value.trim();
+        if (!prompt || !targetZh) return this.showToast('Nhập đủ đề bài và chữ Hán!', 'coral');
+        AppState.questions.unshift({
+          id: 'custom_' + Date.now(), round: 1, scope: 'l14', tag: 'GV thêm',
+          prompt, targetZh, targetPy: document.getElementById('mq-py').value.trim(),
+          options: [0,1,2,3].map(i => document.getElementById('mq-o'+i).value.trim() || `Phương án ${i+1}`),
+          answer: 0, explain: 'Câu hỏi do giáo viên thêm mới.'
+        });
+        AppState.saveQuestions(); this.closeModal(); this.showToast('Đã thêm câu hỏi!', 'teal'); this.renderManage();
+      },
+      deleteQuestion(idx) { AppState.questions.splice(idx, 1); AppState.saveQuestions(); this.renderManage(); },
+      resetQuestions() { AppState.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)); AppState.saveQuestions(); this.showToast('Đã khôi phục mẫu!', 'teal'); this.renderManage(); },
+
+      /* ---------- 6. BẢNG XẾP HẠNG (PHÂN TRANG) ---------- */
+      renderLeaderboard() {
+        const per = 5;
+        const maxPage = Math.max(0, Math.ceil(AppState.leaderboard.length / per) - 1);
+        const slice = AppState.leaderboard.slice(AppState.lbPage * per, (AppState.lbPage + 1) * per);
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col max-w-5xl mx-auto w-full gap-2.5 animate-fade-in">
+            <div class="flex items-center justify-between shrink-0">
+              <h2 class="text-prompt-vi font-black text-slate-800">🏆 Bảng xếp hạng (lưu localStorage)</h2>
+              <button onclick="UI.navigate('home')" class="text-lg font-extrabold text-slate-600">← Quay lại</button>
+            </div>
+            <div class="flex-1 bg-white rounded-2xl border-2 border-slate-200 shadow-card flex flex-col justify-between overflow-hidden">
+              ${!slice.length ? `<div class="p-8 text-center text-slate-400 text-2xl font-bold my-auto">Chưa có lượt chơi nào.</div>` : `
+                <table class="w-full text-left text-lg">
+                  <thead class="bg-slate-50 border-b-2 border-slate-200 text-slate-700 font-black">
+                    <tr><th class="p-3">Hạng</th><th class="p-3">Người chơi</th><th class="p-3">Chế độ</th><th class="p-3">Điểm /100</th><th class="p-3">Thời gian</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${slice.map((l, i) => `<tr>
+                      <td class="p-3 font-black text-xl">${(AppState.lbPage*per+i)+1}</td>
+                      <td class="p-3 font-extrabold text-slate-900">${l.name || 'Học sinh'}</td>
+                      <td class="p-3 text-slate-600 font-bold">${l.mode}</td>
+                      <td class="p-3 font-black text-coral-600 text-xl">${l.score}đ</td>
+                      <td class="p-3 font-bold">${l.timeSec}s</td>
+                    </tr>`).join('')}
+                  </tbody>
+                </table>
+                <div class="bg-slate-50 border-t-2 border-slate-200 px-4 py-2 flex items-center justify-between text-base font-bold">
+                  <span>Trang ${AppState.lbPage + 1} / ${maxPage + 1}</span>
+                  <div class="flex gap-2">
+                    <button onclick="AppState.lbPage=Math.max(0,AppState.lbPage-1); UI.renderLeaderboard()" class="px-3.5 py-1 rounded-lg bg-white border-2 border-slate-300 font-black">← Trước</button>
+                    <button onclick="AppState.lbPage=Math.min(${maxPage},AppState.lbPage+1); UI.renderLeaderboard()" class="px-3.5 py-1 rounded-lg bg-white border-2 border-slate-300 font-black">Sau →</button>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------- 7. BÁO CÁO CHẨN ĐOÁN 3 CỘT NGANG ---------- */
+      /* ---------- 7. BÁO CÁO TỔNG KẾT KHÔNG TÍNH ĐIỂM ---------- */
+      renderResult() {
+        const res = AppState.session.results;
+        const correct = res.filter(r => r.status === 'correct').length;
+        const wrong = res.filter(r => r.status === 'wrong').length;
+        const review = res.filter(r => r.status === 'review').length;
+
+        const roundStats = ROUND_CONFIG.map(rc => {
+          const list = res.filter(r => r.round === rc.id);
+          const okCount = list.filter(r => r.status === 'correct').length;
+          return { ...rc, okCount, totalCount: list.length, pct: Math.min(100, list.length ? Math.round((okCount / list.length) * 100) : 0) };
+        });
+
+        let diagnosis = 'Tuyệt vời! Bạn đã nắm vững 3 điểm ngữ pháp Bài 14 (了(2), 离合词, 都)!';
+        if (roundStats[0].pct < 60) diagnosis = 'Hãy ôn thêm nhóm từ li hợp: 看电影, 上课, 睡觉, 吃饭.';
+        else if (roundStats[1].pct < 60) diagnosis = 'Chú ý trật tự từ: vị trí của 了 (sau V) và 都 (sau S).';
+        else if (roundStats[3].pct < 60) diagnosis = 'Nhớ từ tốt, hãy luyện đặt câu thêm theo tình huống nhé!';
+
+        this.el().innerHTML = `
+          <div class="h-full flex flex-col justify-center max-w-6xl mx-auto w-full gap-4 animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-gradient-to-br from-red-600 via-red-500 to-amber-500 text-white rounded-2xl p-5 flex flex-col justify-center text-center shadow-xl border-2 border-amber-300/70">
+                <div class="text-base font-extrabold uppercase opacity-95">🎄 Hoàn thành 5 vòng</div>
+                <div class="text-zh-q font-black my-2">Merry Christmas!</div>
+                <div class="text-xl font-black mt-1 flex justify-center gap-4">
+                  <span>✅ ${correct}</span><span>🟡 ${review}</span><span>💪 ${wrong}</span>
+                </div>
+                <div class="text-base font-bold mt-2">⏱ Thời gian luyện: ${AppState.session.totalTimeSec}s</div>
+              </div>
+
+              <div class="xmas-card rounded-2xl p-4 border-2 flex flex-col justify-center gap-2">
+                <h3 class="font-black text-lg text-slate-900">🎁 Tiến độ từng vòng (Không tính điểm)</h3>
+                ${roundStats.map(rs => `
+                  <div>
+                    <div class="flex justify-between text-base font-extrabold"><span>V${rs.id}: ${rs.title}</span><span class="text-emerald-700">${rs.okCount}/${rs.totalCount} đúng</span></div>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mt-0.5"><div class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style="width:${rs.pct}%"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="xmas-card rounded-2xl p-4 border-2 flex flex-col justify-between text-slate-900">
+                <div>
+                  <h3 class="font-black text-xl text-emerald-800 mb-1.5">🎅 Nhận xét khích lệ</h3>
+                  <p class="text-vi-body font-bold text-slate-700">${diagnosis}</p>
+                </div>
+                <div class="mt-3 pt-2 border-t-2 border-amber-200 text-base">
+                  <strong>Trọng tâm:</strong> <span class="font-zh font-black text-2xl text-red-700 block mt-1">看电影, 上课, 睡觉, 了, 都</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-center gap-4">
+              <button onclick="AppState.startGame(AppState.mode, AppState.scope)" class="px-7 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xl shadow-md border-2 border-amber-300/70">🔄 Luyện lại</button>
+              <button onclick="UI.navigate('home')" class="px-6 py-3 rounded-xl bg-slate-950 text-amber-100 border-2 border-amber-300/70 font-black text-xl">🎅 Trang chủ</button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Tạo hiệu ứng tuyết rơi nhẹ cho giao diện Đêm Giáng sinh
+      const snowLayer = document.getElementById('snow-layer');
+      if (snowLayer) {
+        const glyphs = ['❄', '❅', '•', '✧'];
+        for (let i = 0; i < 28; i++) {
+          const fl = document.createElement('span');
+          fl.className = 'snowflake';
+          fl.textContent = glyphs[i % glyphs.length];
+          fl.style.left = (Math.random() * 100) + 'vw';
+          fl.style.fontSize = (10 + Math.random() * 16) + 'px';
+          fl.style.animationDuration = (9 + Math.random() * 12) + 's';
+          fl.style.animationDelay = (-Math.random() * 15) + 's';
+          snowLayer.appendChild(fl);
+        }
+      }
+      AppState.init();
+      UI.navigate('home');
+    });
+  </script>
+</body>
+</html>
